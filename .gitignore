@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Database
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+
+# Build outputs
+dist/
+build/
+.vite/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test scripts
+backend/test-*.js
+
+# Logs
+*.log
+npm-debug.log*
+
+# Gemini/Antigravity brain (personal)
+.gemini/

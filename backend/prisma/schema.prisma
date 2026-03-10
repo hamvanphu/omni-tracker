@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(uuid())
+  email               String   @unique
+  name                String?
+  password            String
+  defaultReminderDays Int      @default(7)
+  notificationEnabled Boolean  @default(true)
+  assets              Asset[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// Category string: "VEHICLE" | "SUBSCRIPTION" | "SIM" | "OTHER"
+// Status string: "ACTIVE" | "EXPIRING" | "EXPIRED"
+
+model Asset {
+  id               String          @id @default(uuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  category         String          @default("OTHER")
+  rootExpiryDate   DateTime?
+  status           String          @default("ACTIVE")
+  
+  vehicleDetails   VehicleDetails?
+  subDetails       SubDetails?
+  simDetails       SimDetails?
+  
+  reminders        Reminder[]
+
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model VehicleDetails {
+  id                    String @id @default(uuid())
+  assetId               String @unique
+  asset                 Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  licensePlate          String?
+  currentOdometer       Int?
+  maintenanceIntervalKm Int?
+}
+
+model SubDetails {
+  id            String       @id @default(uuid())
+  assetId       String       @unique
+  asset         Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  billingCycle  String       @default("MONTHLY")
+  cost          Decimal      
+}
+
+model SimDetails {
+  id            String @id @default(uuid())
+  assetId       String @unique
+  asset         Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  phoneNumber   String?
+  carrier       String?
+  dataPlan      String?
+}
+
+model Reminder {
+  id            String   @id @default(uuid())
+  assetId       String
+  asset         Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  daysBefore    Int
+  isSent        Boolean  @default(false)
+  isDismissed   Boolean  @default(false)
+  scheduledDate DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
